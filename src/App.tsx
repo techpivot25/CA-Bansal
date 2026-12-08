@@ -3,16 +3,34 @@ import { MotionConfig, AnimatePresence, motion } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ServicesGrid } from './components/ServicesGrid';
-import { LeadershipSection } from './components/LeadershipSection';
 import { RegionalPresence } from './components/RegionalPresence';
 import { InsightsSection } from './components/InsightsSection';
 import { ContactForm } from './components/ContactForm';
 import { Footer } from './components/Footer';
 import { ServicesIndexPage } from './components/ServicesIndexPage';
 import { ServiceDetailPage } from './components/ServiceDetailPage';
-import { InsightModal } from './components/InsightModal';
+import { InsightsPage, InsightDetailPage } from './components/InsightsPage';
+import { PublicationsPage } from './components/PublicationsPage';
+import { PublicationDetailPage } from './components/PublicationDetailPage';
+import { UtilitiesPage, UtilityToolId } from './components/UtilitiesPage';
+import { ChatWidget } from './components/ChatWidget';
+import {
+  AboutOverviewPage,
+  FirmsValuesPage,
+  FirmExperiencePage,
+  LeadershipPage,
+  AboutSubRoute,
+} from './components/AboutPages';
 import { EDITORIAL_EASE } from './components/MotionPrimitives';
-import { PRACTICE_AREAS, InsightArticle } from './data/firmData';
+import { INSIGHTS_ARTICLES, PRACTICE_AREAS, PUBLICATIONS } from './data/firmData';
+
+const VALID_UTILITY_TOOLS: UtilityToolId[] = [
+  'tax-calculator',
+  'emi-calculator',
+  'gst-calculator',
+  'due-dates',
+  'important-links',
+];
 
 function getInitialPath() {
   return window.location.pathname || '/';
@@ -20,7 +38,6 @@ function getInitialPath() {
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(getInitialPath);
-  const [selectedArticle, setSelectedArticle] = useState<InsightArticle | null>(null);
   const [preselectedService, setPreselectedService] = useState<string | undefined>(undefined);
   const [preselectedHub, setPreselectedHub] = useState<string | undefined>(undefined);
 
@@ -53,13 +70,20 @@ export default function App() {
     };
 
     if (window.location.pathname !== '/') {
-      window.history.pushState({}, '', `/#${sectionId}`);
+      window.history.pushState({}, '', sectionId === 'home' ? '/' : `/#${sectionId}`);
       setCurrentPath('/');
       setTimeout(scrollToTarget, 120);
     } else {
       scrollToTarget();
     }
   }, []);
+
+  const handleNavigateAbout = useCallback(
+    (path: AboutSubRoute) => {
+      navigateToPath(path);
+    },
+    [navigateToPath]
+  );
 
   const handleNavigateServicesIndex = useCallback(() => {
     navigateToPath('/services');
@@ -72,6 +96,35 @@ export default function App() {
     [navigateToPath]
   );
 
+  const handleNavigateInsights = useCallback(() => {
+    navigateToPath('/insights');
+  }, [navigateToPath]);
+
+  const handleNavigateInsightSlug = useCallback(
+    (slug: string) => {
+      navigateToPath(`/insights/${slug}`);
+    },
+    [navigateToPath]
+  );
+
+  const handleNavigatePublications = useCallback(() => {
+    navigateToPath('/publications');
+  }, [navigateToPath]);
+
+  const handleNavigatePublicationSlug = useCallback(
+    (slug: string) => {
+      navigateToPath(`/publications/${slug}`);
+    },
+    [navigateToPath]
+  );
+
+  const handleNavigateUtilities = useCallback(
+    (tool?: UtilityToolId) => {
+      navigateToPath(tool ? `/utilities/${tool}` : '/utilities');
+    },
+    [navigateToPath]
+  );
+
   const handleInquireFromService = useCallback(
     (practiceTitle: string) => {
       setPreselectedService(practiceTitle);
@@ -80,15 +133,18 @@ export default function App() {
     [handleNavigateSection]
   );
 
-  const handleInquireFromInsight = useCallback(
+  const handleInquireFromKnowledge = useCallback(
     (category: string) => {
-      setSelectedArticle(null);
       const mappedService =
-        category === 'Income Tax'
+        category === 'Income Tax' || category === 'Tax Alerts' || category === 'Ready Reckoners'
           ? 'Direct Tax & Assessment Support'
-          : category === 'GST'
+          : category === 'GST' || category === 'GST & Indirect Tax'
             ? 'GST & Indirect Taxes'
-            : 'Regulatory & Secretarial Support';
+            : category === 'Compliance' || category === 'Compliance Guides' || category === 'Corporate & MCA'
+              ? 'Regulatory & Secretarial Support'
+              : category === 'Audit & Assurance'
+                ? 'Audit & Assurance'
+                : 'Direct Tax & Assessment Support';
       setPreselectedService(mappedService);
       handleNavigateSection('contact');
     },
@@ -103,30 +159,77 @@ export default function App() {
     [handleNavigateSection]
   );
 
-  // Resolve active route under /services
-  const matchedServiceSlug = currentPath.startsWith('/services/')
-    ? currentPath.replace('/services/', '').replace(/\/+$/, '')
-    : null;
+  const normalizedPath = currentPath.replace(/\/+$/, '') || '/';
 
+  // Services route matching
+  const matchedServiceSlug = normalizedPath.startsWith('/services/')
+    ? normalizedPath.replace('/services/', '')
+    : null;
   const matchedPractice = matchedServiceSlug
     ? PRACTICE_AREAS.find((area) => area.slug === matchedServiceSlug) ?? null
     : null;
+  const isServicesIndex = normalizedPath === '/services';
 
-  const isServicesIndex = currentPath === '/services' || currentPath === '/services/';
+  // Insights route matching
+  const matchedInsightSlug = normalizedPath.startsWith('/insights/')
+    ? normalizedPath.replace('/insights/', '')
+    : null;
+  const matchedInsight = matchedInsightSlug
+    ? INSIGHTS_ARTICLES.find((article) => article.slug === matchedInsightSlug) ?? null
+    : null;
+  const isInsightsIndex = normalizedPath === '/insights';
+
+  // Publications route matching
+  const matchedPublicationSlug = normalizedPath.startsWith('/publications/')
+    ? normalizedPath.replace('/publications/', '')
+    : null;
+  const matchedPublication = matchedPublicationSlug
+    ? PUBLICATIONS.find((pub) => pub.slug === matchedPublicationSlug) ?? null
+    : null;
+  const isPublicationsIndex = normalizedPath === '/publications';
+
+  // Utilities route matching
+  const isUtilitiesRoute = normalizedPath === '/utilities' || normalizedPath.startsWith('/utilities/');
+  const rawUtilityTool = normalizedPath.startsWith('/utilities/')
+    ? normalizedPath.replace('/utilities/', '')
+    : null;
+  const activeUtilityTool: UtilityToolId =
+    rawUtilityTool && VALID_UTILITY_TOOLS.includes(rawUtilityTool as UtilityToolId)
+      ? (rawUtilityTool as UtilityToolId)
+      : 'tax-calculator';
+
+  const sharedAboutProps = {
+    onNavigateHome: () => handleNavigateSection('home'),
+    onNavigateAbout: handleNavigateAbout,
+    onBookConsultation: () => handleNavigateSection('contact'),
+    onNavigateServicesIndex: handleNavigateServicesIndex,
+  };
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col bg-white text-[#16263A]">
         <Navbar
-          currentPath={currentPath}
+          currentPath={normalizedPath}
+          onNavigateAbout={handleNavigateAbout}
           onNavigateServiceSlug={handleNavigateServiceSlug}
           onNavigateServicesIndex={handleNavigateServicesIndex}
+          onNavigateInsights={handleNavigateInsights}
+          onNavigatePublications={handleNavigatePublications}
+          onNavigateUtilities={handleNavigateUtilities}
           onNavigateSection={handleNavigateSection}
         />
 
         <main className="flex-1">
           <AnimatePresence mode="wait">
-            {matchedPractice ? (
+            {normalizedPath === '/about/firms-values' ? (
+              <FirmsValuesPage key="about-values" {...sharedAboutProps} />
+            ) : normalizedPath === '/about/our-experience' ? (
+              <FirmExperiencePage key="about-experience" {...sharedAboutProps} />
+            ) : normalizedPath === '/about/leadership' ? (
+              <LeadershipPage key="about-leadership" {...sharedAboutProps} />
+            ) : normalizedPath === '/about' ? (
+              <AboutOverviewPage key="about-overview" {...sharedAboutProps} />
+            ) : matchedPractice ? (
               <ServiceDetailPage
                 key={`service-${matchedPractice.slug}`}
                 practice={matchedPractice}
@@ -141,6 +244,50 @@ export default function App() {
                 onNavigateService={handleNavigateServiceSlug}
                 onNavigateHome={() => handleNavigateSection('home')}
                 onBookConsultation={() => handleNavigateSection('contact')}
+              />
+            ) : matchedInsight ? (
+              <InsightDetailPage
+                key={`insight-${matchedInsight.slug}`}
+                article={matchedInsight}
+                onNavigateHome={() => handleNavigateSection('home')}
+                onNavigateInsights={handleNavigateInsights}
+                onSelectInsightSlug={handleNavigateInsightSlug}
+                onInquire={handleInquireFromKnowledge}
+              />
+            ) : isInsightsIndex ? (
+              <InsightsPage
+                key="insights-index"
+                onNavigateHome={() => handleNavigateSection('home')}
+                onSelectInsightSlug={handleNavigateInsightSlug}
+                onNavigatePublications={handleNavigatePublications}
+                onBookConsultation={() => handleNavigateSection('contact')}
+              />
+            ) : matchedPublication ? (
+              <PublicationDetailPage
+                key={`publication-${matchedPublication.slug}`}
+                publication={matchedPublication}
+                onNavigateHome={() => handleNavigateSection('home')}
+                onNavigatePublications={handleNavigatePublications}
+                onSelectPublicationSlug={handleNavigatePublicationSlug}
+                onInquire={handleInquireFromKnowledge}
+              />
+            ) : isPublicationsIndex ? (
+              <PublicationsPage
+                key="publications-index"
+                onNavigateHome={() => handleNavigateSection('home')}
+                onSelectPublicationSlug={handleNavigatePublicationSlug}
+                onBookConsultation={() => handleNavigateSection('contact')}
+              />
+            ) : isUtilitiesRoute ? (
+              <UtilitiesPage
+                key="utilities-hub"
+                activeTool={activeUtilityTool}
+                onSelectTool={handleNavigateUtilities}
+                onNavigateHome={() => handleNavigateSection('home')}
+                onBookConsultation={(service) => {
+                  if (service) setPreselectedService(service);
+                  handleNavigateSection('contact');
+                }}
               />
             ) : (
               <motion.div
@@ -161,11 +308,13 @@ export default function App() {
                   onNavigateServicesIndex={handleNavigateServicesIndex}
                 />
 
-                <LeadershipSection />
-
                 <RegionalPresence onSelectHubForConsultation={handleSelectHubForConsultation} />
 
-                <InsightsSection onSelectArticle={setSelectedArticle} />
+                <InsightsSection
+                  onSelectInsightSlug={handleNavigateInsightSlug}
+                  onNavigateInsights={handleNavigateInsights}
+                  onNavigatePublications={handleNavigatePublications}
+                />
 
                 <ContactForm
                   preselectedService={preselectedService}
@@ -177,16 +326,16 @@ export default function App() {
         </main>
 
         <Footer
+          onNavigateAbout={handleNavigateAbout}
           onSelectServiceSlug={handleNavigateServiceSlug}
           onNavigateServicesIndex={handleNavigateServicesIndex}
+          onNavigateInsights={handleNavigateInsights}
+          onNavigatePublications={handleNavigatePublications}
+          onNavigateUtilities={handleNavigateUtilities}
           onNavigateSection={handleNavigateSection}
         />
 
-        <InsightModal
-          article={selectedArticle}
-          onClose={() => setSelectedArticle(null)}
-          onInquire={handleInquireFromInsight}
-        />
+        <ChatWidget />
       </div>
     </MotionConfig>
   );

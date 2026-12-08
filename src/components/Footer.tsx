@@ -1,14 +1,25 @@
 import { FIRM_CONFIG, PRACTICE_AREAS } from '../data/firmData';
+import { AboutSubRoute } from './AboutPages';
+import { UtilityToolId } from './UtilitiesPage';
+import { FirmLogo } from './FirmLogo';
 
 interface FooterProps {
+  onNavigateAbout: (path: AboutSubRoute) => void;
   onSelectServiceSlug: (slug: string) => void;
   onNavigateServicesIndex: () => void;
+  onNavigateInsights: () => void;
+  onNavigatePublications: () => void;
+  onNavigateUtilities: (tool?: UtilityToolId) => void;
   onNavigateSection: (sectionId: string) => void;
 }
 
 export function Footer({
+  onNavigateAbout,
   onSelectServiceSlug,
   onNavigateServicesIndex,
+  onNavigateInsights,
+  onNavigatePublications,
+  onNavigateUtilities,
   onNavigateSection,
 }: FooterProps) {
   const currentYear = new Date().getFullYear();
@@ -17,14 +28,9 @@ export function Footer({
     <footer className="bg-[#0A1D33] text-slate-300">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-slate-700/70">
-          {/* Column 1: Firm Identity */}
+          {/* Column 1: Firm Identity & Monogram Logo */}
           <div className="lg:col-span-4">
-            <p className="font-display text-lg font-bold text-white tracking-tight">
-              {FIRM_CONFIG.firmName}
-            </p>
-            <p className="text-xs font-medium text-[#E6B865] tracking-wide mt-1">
-              {FIRM_CONFIG.subtitle}
-            </p>
+            <FirmLogo variant="full" theme="dark" />
             <p className="text-sm text-slate-300/90 leading-relaxed mt-4 max-w-sm">
               Led by {FIRM_CONFIG.principal.name}, providing structured audit &amp; assurance, direct &amp; indirect taxation, and corporate regulatory counsel across North India.
             </p>
@@ -33,29 +39,105 @@ export function Footer({
             </p>
           </div>
 
-          {/* Column 2: Navigation */}
+          {/* Column 2: Firm, Knowledge & Utilities */}
           <div className="lg:col-span-2">
             <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-white mb-4">
-              Navigation
+              Firm &amp; Resources
             </h3>
             <ul className="space-y-2.5 text-sm">
-              {[
-                { id: 'home', label: 'Home' },
-                { id: 'about', label: 'Leadership & Ethos' },
-              ].map((link) => (
-                <li key={link.id}>
-                  <a
-                    href={`/#${link.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigateSection(link.id);
-                    }}
-                    className="text-slate-300 hover:text-white transition-colors"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
+              <li>
+                <a
+                  href="/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateSection('home');
+                  }}
+                  className="text-slate-300 hover:text-white transition-colors"
+                >
+                  Home
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/about"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateAbout('/about');
+                  }}
+                  className="text-slate-300 hover:text-white transition-colors"
+                >
+                  About Firm
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/about/firms-values"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateAbout('/about/firms-values');
+                  }}
+                  className="text-slate-300 hover:text-white transition-colors"
+                >
+                  Firm&apos;s Values
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/about/leadership"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateAbout('/about/leadership');
+                  }}
+                  className="text-slate-300 hover:text-white transition-colors"
+                >
+                  Leadership
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/insights"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateInsights();
+                  }}
+                  className="text-slate-300 hover:text-white transition-colors"
+                >
+                  Insights &amp; Alerts
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/publications"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigatePublications();
+                  }}
+                  className="text-slate-300 hover:text-white transition-colors"
+                >
+                  Publications
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/utilities"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateUtilities();
+                  }}
+                  className="text-[#E6B865] hover:text-white transition-colors font-medium"
+                >
+                  Utilities &amp; Calculators
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Practice Areas */}
+          <div className="lg:col-span-3">
+            <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-white mb-4">
+              Practice Areas
+            </h3>
+            <ul className="space-y-2.5 text-sm">
               <li>
                 <a
                   href="/services"
@@ -63,38 +145,11 @@ export function Footer({
                     e.preventDefault();
                     onNavigateServicesIndex();
                   }}
-                  className="text-slate-300 hover:text-white transition-colors"
+                  className="text-[#E6B865] hover:text-white transition-colors font-medium"
                 >
-                  Practice Areas
+                  All Practice Verticals
                 </a>
               </li>
-              {[
-                { id: 'footprint', label: 'Regional Hubs' },
-                { id: 'insights', label: 'Insights & Updates' },
-                { id: 'contact', label: 'Contact Us' },
-              ].map((link) => (
-                <li key={link.id}>
-                  <a
-                    href={`/#${link.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigateSection(link.id);
-                    }}
-                    className="text-slate-300 hover:text-white transition-colors"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 3: Practice Areas (Links to /services/:slug pages) */}
-          <div className="lg:col-span-3">
-            <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-white mb-4">
-              Practice Areas
-            </h3>
-            <ul className="space-y-2.5 text-sm">
               {PRACTICE_AREAS.map((area) => (
                 <li key={area.id}>
                   <a
